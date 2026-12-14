@@ -8,7 +8,6 @@ export type AppRole = "admin" | "inventariador";
 /** Vistas del sidebar que puede abrir un inventariador. */
 export const INVENTARIADOR_VIEWS = [
   "quick-entry",
-  "photo-record",
   "inventory-leaderboard",
   "control-carga",
   "options",

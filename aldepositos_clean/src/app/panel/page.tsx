@@ -115,20 +115,6 @@ const InventoryControlModule = dynamic(
     ),
   { loading: () => <PanelModuleLoader /> },
 );
-const PhotoRecordModule = dynamic(
-  () =>
-    import("@/components/control-panel/PhotoRecordModule").then(
-      (m) => m.PhotoRecordModule,
-    ),
-  { loading: () => <PanelModuleLoader /> },
-);
-const PhotoReportsModule = dynamic(
-  () =>
-    import("@/components/control-panel/PhotoReportsModule").then(
-      (m) => m.PhotoReportsModule,
-    ),
-  { loading: () => <PanelModuleLoader /> },
-);
 const ControlCargaModule = dynamic(
   () =>
     import("@/components/control-carga/ControlCargaModule").then(
@@ -144,6 +130,12 @@ const TerraExtractCasesModule = dynamic(
   { loading: () => <PanelModuleLoader /> },
 );
 
+/** Vistas retiradas: un enlace viejo abre el panel principal. */
+function withoutRemovedViews(view: string): string {
+  if (view === "photo-record" || view === "photo-reports") return "dashboard";
+  return view;
+}
+
 /** Vistas donde la tabla debe usar toda la altura del main (scroll solo dentro del módulo). */
 const FULL_HEIGHT_INVENTORY_VIEWS = new Set([
   "quick-entry",
@@ -152,8 +144,6 @@ const FULL_HEIGHT_INVENTORY_VIEWS = new Set([
   "receptionist",
   "truck-direction",
   "reports",
-  "photo-record",
-  "photo-reports",
   "terra-cases",
   "control-carga",
 ]);
@@ -317,7 +307,7 @@ function PanelPageInner() {
         userRole === "inventariador"
           ? INVENTARIADOR_DEFAULT_VIEW
           : preferences.startView;
-      setCurrentView(clampViewForRole(userRole, preferred));
+      setCurrentView(clampViewForRole(userRole, withoutRemovedViews(preferred)));
     }
   }, [preferences.startView, loading, userRole]);
 
@@ -325,12 +315,12 @@ function PanelPageInner() {
     if (loading) return;
     const view = searchParams.get("view");
     if (view) {
-      setCurrentView(clampViewForRole(userRole, view));
+      setCurrentView(clampViewForRole(userRole, withoutRemovedViews(view)));
     }
   }, [loading, searchParams, userRole]);
 
   useEffect(() => {
-    setCurrentView((prev) => clampViewForRole(userRole, prev));
+    setCurrentView((prev) => clampViewForRole(userRole, withoutRemovedViews(prev)));
   }, [userRole]);
 
   useEffect(() => {
@@ -713,7 +703,7 @@ function PanelPageInner() {
 
   const setCurrentViewGuarded = useCallback(
     (view: string) => {
-      setCurrentView(clampViewForRole(userRole, view));
+      setCurrentView(clampViewForRole(userRole, withoutRemovedViews(view)));
     },
     [userRole],
   );
@@ -724,7 +714,9 @@ function PanelPageInner() {
 
   const visibleView = clampViewForRole(
     userRole,
-    !showOptionsModule && currentView === "options" ? "dashboard" : currentView,
+    withoutRemovedViews(
+      !showOptionsModule && currentView === "options" ? "dashboard" : currentView,
+    ),
   );
 
   return (
@@ -808,15 +800,6 @@ function PanelPageInner() {
 
         {visibleView === "truck-direction" && <TruckDirectionModule />}
 
-        {visibleView === "photo-record" && (
-          <PhotoRecordModule
-            tasks={tasks}
-            onUpdateTask={handleUpdateTask}
-            userEmail={userEmail}
-            userDisplayName={userDisplayName}
-          />
-        )}
-
         {visibleView === "control-carga" && (
           <ControlCargaModule
             userRole={userRole}
@@ -828,14 +811,6 @@ function PanelPageInner() {
 
         {visibleView === "reports" && (
           <CompletedReportsModule tasks={tasks} onDeleteTask={handleDeleteTask} />
-        )}
-
-        {visibleView === "photo-reports" && (
-          <PhotoReportsModule
-            tasks={tasks}
-            userEmail={userEmail}
-            userDisplayName={userDisplayName}
-          />
         )}
 
         {visibleView === "terra-cases" && <TerraExtractCasesModule />}

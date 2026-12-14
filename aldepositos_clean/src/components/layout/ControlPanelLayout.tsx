@@ -17,8 +17,6 @@ import {
   Route,
   Trophy,
   PauseCircle,
-  Camera,
-  Images,
   ScanBarcode,
   MessageSquareWarning,
   type LucideIcon,
@@ -65,13 +63,11 @@ export function ControlPanelLayout({
     can("collection-orders") ||
     can("receptionist") ||
     can("truck-direction") ||
-    can("photo-record") ||
     can("control-carga");
   const showLogistica = can("reference-catalog");
   const showAdmin =
     can("dashboard") ||
     can("reports") ||
-    can("photo-reports") ||
     can("terra-cases") ||
     can("inventory-leaderboard") ||
     can("inventory-control") ||
@@ -209,17 +205,6 @@ export function ControlPanelLayout({
               }}
             />
           )}
-          {can("photo-record") && (
-            <NavItem
-              icon={<NavIcon Icon={Camera} />}
-              text="Registro Fotográfico"
-              active={currentView === "photo-record"}
-              onClick={() => {
-                setCurrentView("photo-record");
-                setSidebarOpen(false);
-              }}
-            />
-          )}
           {can("control-carga") && (
             <NavItem
               icon={<NavIcon Icon={ScanBarcode} />}
@@ -280,17 +265,6 @@ export function ControlPanelLayout({
               active={currentView === "reports"}
               onClick={() => {
                 setCurrentView("reports");
-                setSidebarOpen(false);
-              }}
-            />
-          )}
-          {can("photo-reports") && (
-            <NavItem
-              icon={<NavIcon Icon={Images} />}
-              text="Reportes Registro Foto"
-              active={currentView === "photo-reports"}
-              onClick={() => {
-                setCurrentView("photo-reports");
                 setSidebarOpen(false);
               }}
             />

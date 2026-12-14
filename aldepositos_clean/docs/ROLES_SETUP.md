@@ -7,7 +7,7 @@ La app lee la columna **`rol`** en `public.profiles` o `public.perfiles` (la que
 | Valor | Quién | Menú |
 |--------|--------|------|
 | `admin` | Supervisión / oficina | Todo el panel |
-| `inventariador` | Operarios de piso | Inventarios, Registro fotográfico, Ranking inventariadores, Opciones de usuario |
+| `inventariador` | Operarios de piso | Inventarios, Ranking inventariadores, Control de carga, Opciones de usuario |
 
 Escribí siempre en **minúsculas**. Default al crear la columna: `admin`.
 

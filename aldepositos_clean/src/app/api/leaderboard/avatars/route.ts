@@ -1,6 +1,14 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
-import { INVENTARIADORES, resolveInventariadorId } from "@/lib/inventariadoresRoster";
+import {
+  applyInventariadoresRoster,
+  getInventariadores,
+  mergeInventariadorRoster,
+  resolveInventariadorId,
+  SEED_INVENTARIADORES,
+  userIdFromProfileRow,
+  type InventariadorProfileSource,
+} from "@/lib/inventariadoresRoster";
 import {
   normalizarFilaPerfil,
   PERFILES_TABLE,
@@ -41,9 +49,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Sesión inválida." }, { status: 401 });
   }
 
-  const empty: Record<string, string> = {};
-  for (const e of INVENTARIADORES) empty[e.id] = "";
-
   const admin = serviceKey
     ? createClient(url, serviceKey, {
         auth: { autoRefreshToken: false, persistSession: false },
@@ -69,7 +74,28 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  const avatars: Record<string, string> = { ...empty };
+  const sources: InventariadorProfileSource[] = [];
+  for (const row of rows) {
+    const perfil = normalizarFilaPerfil(row);
+    if (perfil.rol !== "inventariador") continue;
+    const name =
+      perfil.nombreCompleto.trim() ||
+      perfil.nombreUsuario.trim() ||
+      perfil.correoPerfil.trim();
+    if (!name) continue;
+    sources.push({
+      userId: userIdFromProfileRow(row),
+      name,
+      email: perfil.correoPerfil.trim().toLowerCase(),
+      username: perfil.nombreUsuario.trim(),
+    });
+  }
+  applyInventariadoresRoster(
+    mergeInventariadorRoster(SEED_INVENTARIADORES, sources),
+  );
+
+  const avatars: Record<string, string> = {};
+  for (const entry of getInventariadores()) avatars[entry.id] = "";
   for (const row of rows) {
     const perfil = normalizarFilaPerfil(row);
     const avatar = perfil.avatarUrl?.trim() || "";

@@ -61,7 +61,11 @@ function formatWhen(iso: string): string {
   });
 }
 
-export function TerraExtractCasesModule() {
+export function TerraExtractCasesModule({
+  embedded = false,
+}: {
+  embedded?: boolean;
+} = {}) {
   const [tab, setTab] = useState<FilterTab>("failed");
   const [cases, setCases] = useState<TerraExtractCase[]>([]);
   const [loading, setLoading] = useState(true);
@@ -159,13 +163,17 @@ export function TerraExtractCasesModule() {
     <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       <div className="relative flex min-h-0 flex-1 flex-col px-3 py-3 sm:px-5 sm:py-4">
         <header className="mb-3 shrink-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
-            {ALDEGPT_TERRA_DISPLAY_NAME}
-          </p>
-          <div className="mt-1 flex flex-wrap items-center gap-2">
-            <h1 className="text-xl font-black tracking-tight text-[#16263F] dark:text-slate-50 sm:text-2xl">
-              Casos Terra
-            </h1>
+          {!embedded && (
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
+              {ALDEGPT_TERRA_DISPLAY_NAME}
+            </p>
+          )}
+          <div className={`flex flex-wrap items-center gap-2 ${embedded ? "" : "mt-1"}`}>
+            {!embedded && (
+              <h1 className="text-xl font-black tracking-tight text-[#16263F] dark:text-slate-50 sm:text-2xl">
+                Casos Terra
+              </h1>
+            )}
             <button
               type="button"
               onClick={() => void reload()}

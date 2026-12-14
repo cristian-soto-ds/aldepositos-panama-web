@@ -8,10 +8,8 @@ import { openReportPrintWindow } from "@/lib/buildReportPrintHtml";
 import type { Task as TaskModel } from "@/lib/types/task";
 import type { ReferenceCaptureMode } from "@/lib/quickInventoryTypes";
 import { ReportPdfExportLayout } from "./ReportPdfExportLayout";
-import {
-  INVENTARIADORES,
-  resolveInventariadorId,
-} from "@/lib/inventariadoresRoster";
+import { resolveInventariadorId } from "@/lib/inventariadoresRoster";
+import { useInventariadoresRoster } from "@/hooks/useInventariadoresRoster";
 import { getPeriodBounds, type LeaderboardPeriod } from "@/lib/inventoryLeaderboard";
 import { inventoryCompletedByLabel } from "@/lib/taskContributors";
 import { formatRaFieldLabel } from "@/lib/collectionOrderToTask";
@@ -134,6 +132,7 @@ export function CompletedReportsModule({
     () => tasks.filter((t) => t.status === "completed" || t.status === "partial"),
     [tasks],
   );
+  const inventariadores = useInventariadoresRoster();
 
   const [selectedReportIds, setSelectedReportIds] = useState<string[]>([]);
   const [isViewingReports, setIsViewingReports] = useState(false);
@@ -612,7 +611,7 @@ export function CompletedReportsModule({
                     onChange={setEmployeeFilter}
                   >
                     <option value="Todos">TODOS</option>
-                    {INVENTARIADORES.map((e) => (
+                    {inventariadores.map((e) => (
                       <option key={e.id} value={e.id}>
                         {e.name}
                       </option>

@@ -19,7 +19,7 @@ import {
   resolveActiveInventoryOperatorLabel,
   resolvePausedInventoryOperatorLabel,
 } from "@/lib/inventoryOperatorsAllowlist";
-import { INVENTARIADORES } from "@/lib/inventariadoresRoster";
+import { useInventariadoresRoster } from "@/hooks/useInventariadoresRoster";
 import {
   fetchInventoryControlSettings,
   setKeyboardOperatorEnabled,
@@ -32,6 +32,8 @@ import { formatRaFieldLabel } from "@/lib/collectionOrderToTask";
 type InventoryControlModuleProps = {
   tasks: Task[];
   onUpdateTask: (task: Task) => void | Promise<void>;
+  /** Dentro de Opciones de usuario: sin el encabezado grande. */
+  embedded?: boolean;
 };
 
 function formatRelative(iso: string | undefined): string {
@@ -161,6 +163,7 @@ function ResumeAllConfirmModal({
 export function InventoryControlModule({
   tasks,
   onUpdateTask,
+  embedded = false,
 }: InventoryControlModuleProps) {
   const [settings, setSettings] = useState<InventoryControlSettings>(
     defaultInventoryControlSettings,
@@ -173,6 +176,7 @@ export function InventoryControlModule({
     useState(false);
   const [resumeAllBusy, setResumeAllBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const inventariadores = useInventariadoresRoster();
 
   const reloadSettings = useCallback(async () => {
     const next = await fetchInventoryControlSettings();
@@ -314,23 +318,36 @@ export function InventoryControlModule({
   };
 
   return (
-    <div className="mx-auto flex h-full min-h-0 w-full max-w-4xl flex-1 flex-col gap-4 overflow-y-auto px-2 py-3 sm:px-3 md:px-0 md:py-6">
-      <header className="shrink-0 rounded-2xl border border-indigo-300/70 bg-gradient-to-r from-[#1e2a5a] via-[#24356d] to-[#1e4f86] p-4 text-white shadow-xl shadow-indigo-500/20 sm:rounded-3xl sm:p-5">
-        <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15">
-            <PauseCircle className="h-6 w-6" aria-hidden />
-          </span>
-          <div>
-            <h1 className="text-xl font-black uppercase tracking-tight sm:text-2xl">
-              Control de inventarios
-            </h1>
-            <p className="mt-0.5 text-sm font-medium text-indigo-100/90">
-              Liberá inventarios en curso o pausa, y habilitá teclado cuando la
-              cinta no esté disponible.
-            </p>
+    <div
+      className={
+        embedded
+          ? "mx-auto flex h-full min-h-0 w-full max-w-4xl flex-1 flex-col gap-4 overflow-y-auto px-4 py-5 sm:px-6"
+          : "mx-auto flex h-full min-h-0 w-full max-w-4xl flex-1 flex-col gap-4 overflow-y-auto px-2 py-3 sm:px-3 md:px-0 md:py-6"
+      }
+    >
+      {embedded ? (
+        <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">
+          Liberá inventarios en curso o pausa, y habilitá teclado cuando la
+          cinta no esté disponible.
+        </p>
+      ) : (
+        <header className="shrink-0 rounded-2xl border border-indigo-300/70 bg-gradient-to-r from-[#1e2a5a] via-[#24356d] to-[#1e4f86] p-4 text-white shadow-xl shadow-indigo-500/20 sm:rounded-3xl sm:p-5">
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15">
+              <PauseCircle className="h-6 w-6" aria-hidden />
+            </span>
+            <div>
+              <h1 className="text-xl font-black uppercase tracking-tight sm:text-2xl">
+                Control de inventarios
+              </h1>
+              <p className="mt-0.5 text-sm font-medium text-indigo-100/90">
+                Liberá inventarios en curso o pausa, y habilitá teclado cuando la
+                cinta no esté disponible.
+              </p>
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
+      )}
 
       {actionError ? (
         <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-200">
@@ -497,8 +514,9 @@ export function InventoryControlModule({
           </h2>
         </div>
         <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">
-          Activá inventariadores que puedan escribir Largo / Ancho / Alto con el teclado del
-          celular (sin cinta Reekon). El resto sigue con cinta.
+          Los usuarios con rol inventariador en Supabase aparecen aquí. Activá
+          quién puede escribir Largo / Ancho / Alto con el teclado del celular
+          (sin cinta Reekon). Esos mismos entran al ranking.
         </p>
 
         {settingsLoading ? (
@@ -508,7 +526,7 @@ export function InventoryControlModule({
           </p>
         ) : (
           <ul className="space-y-2">
-            {INVENTARIADORES.map((op) => {
+            {inventariadores.map((op) => {
               const enabled = settings.keyboardOperatorIds.includes(op.id);
               const busy = togglingId === op.id;
               return (
@@ -520,6 +538,11 @@ export function InventoryControlModule({
                     <p className="truncate text-sm font-bold text-[#16263F] dark:text-slate-100">
                       {op.name}
                     </p>
+                    {op.email ? (
+                      <p className="truncate text-[11px] text-slate-400 dark:text-slate-500">
+                        {op.email}
+                      </p>
+                    ) : null}
                     <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                       {enabled ? (
                         <span className="inline-flex items-center gap-1 text-violet-700 dark:text-violet-300">

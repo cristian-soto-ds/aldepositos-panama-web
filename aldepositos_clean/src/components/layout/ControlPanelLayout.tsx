@@ -16,9 +16,6 @@ import {
   MoreHorizontal,
   Route,
   Trophy,
-  PauseCircle,
-  ScanBarcode,
-  MessageSquareWarning,
   type LucideIcon,
 } from "lucide-react";
 import { BrandLogoMark } from "@/components/brand/BrandLogoMark";
@@ -38,7 +35,7 @@ type ControlPanelLayoutProps = {
   userAvatarSrc?: string | null;
   preferences?: UserPreferences;
   showOptionsModule?: boolean;
-  /** Rol de panel (admin ve todo; inventariador solo 4 módulos). */
+  /** Rol de panel (admin ve todo; inventariador solo Inventarios, Ranking y Opciones). */
   userRole?: AppRole;
 };
 
@@ -62,15 +59,12 @@ export function ControlPanelLayout({
     can("quick-entry") ||
     can("collection-orders") ||
     can("receptionist") ||
-    can("truck-direction") ||
-    can("control-carga");
+    can("truck-direction");
   const showLogistica = can("reference-catalog");
   const showAdmin =
     can("dashboard") ||
     can("reports") ||
-    can("terra-cases") ||
     can("inventory-leaderboard") ||
-    can("inventory-control") ||
     (showOptionsModule && can("options"));
   const avatarSrc =
     (userAvatarSrc && userAvatarSrc.trim()) ||
@@ -205,18 +199,6 @@ export function ControlPanelLayout({
               }}
             />
           )}
-          {can("control-carga") && (
-            <NavItem
-              icon={<NavIcon Icon={ScanBarcode} />}
-              text="Control de Carga"
-              active={currentView === "control-carga"}
-              onClick={() => {
-                setCurrentView("control-carga");
-                setSidebarOpen(false);
-              }}
-            />
-          )}
-
           {showIngreso && (showLogistica || showAdmin) && (
             <div className="my-3 border-b border-white/5 md:my-4" />
           )}
@@ -269,17 +251,6 @@ export function ControlPanelLayout({
               }}
             />
           )}
-          {can("terra-cases") && (
-            <NavItem
-              icon={<NavIcon Icon={MessageSquareWarning} />}
-              text="Casos Terra"
-              active={currentView === "terra-cases"}
-              onClick={() => {
-                setCurrentView("terra-cases");
-                setSidebarOpen(false);
-              }}
-            />
-          )}
           {can("inventory-leaderboard") && (
             <NavItem
               icon={<NavIcon Icon={Trophy} />}
@@ -287,17 +258,6 @@ export function ControlPanelLayout({
               active={currentView === "inventory-leaderboard"}
               onClick={() => {
                 setCurrentView("inventory-leaderboard");
-                setSidebarOpen(false);
-              }}
-            />
-          )}
-          {can("inventory-control") && (
-            <NavItem
-              icon={<NavIcon Icon={PauseCircle} />}
-              text="Control inventarios"
-              active={currentView === "inventory-control"}
-              onClick={() => {
-                setCurrentView("inventory-control");
                 setSidebarOpen(false);
               }}
             />

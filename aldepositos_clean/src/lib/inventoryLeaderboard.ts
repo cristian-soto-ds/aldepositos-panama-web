@@ -475,7 +475,8 @@ function creditTaskToMap(
         parseActivityDate(task.updatedAt);
       if (!activityDate || !isInPeriod(activityDate, start, end)) continue;
 
-      const stats = map.get(invId)!;
+      const stats = map.get(invId);
+      if (!stats) continue;
       stats.filas += filas;
       stats.bultos += bultos;
       stats.esfuerzo += esfuerzo;
@@ -564,8 +565,9 @@ export function computeInventoryLeaderboard(
   const prevRaw = mapToRaw(prevMap);
 
   const sorted = INVENTARIADORES.map((entry) => {
-    const s = currentRaw.get(entry.id)!;
-    const p = prevRaw.get(entry.id)!;
+    const s = currentRaw.get(entry.id);
+    const p = prevRaw.get(entry.id);
+    if (!s || !p) return null;
     return {
       id: entry.id,
       name: entry.name,
@@ -587,7 +589,8 @@ export function computeInventoryLeaderboard(
       deltaBultos: s.bultos - p.bultos,
       score: computeScore(s.inventarios, s.esfuerzo),
     };
-  }).sort((a, b) => {
+  }).filter((row): row is NonNullable<typeof row> => row != null)
+    .sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;
     if (b.filas !== a.filas) return b.filas - a.filas;
     if (b.inventarios !== a.inventarios) return b.inventarios - a.inventarios;

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-/** URL directa → panel con vista Control de Carga. */
+/** Enlace viejo del módulo retirado. */
 export default function ControlCargaPage() {
-  redirect("/panel?view=control-carga");
+  redirect("/panel");
 }

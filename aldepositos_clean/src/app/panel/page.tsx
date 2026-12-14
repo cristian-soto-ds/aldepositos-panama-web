@@ -43,6 +43,8 @@ import {
   normalizeRole,
   type AppRole,
 } from "@/lib/userRole";
+import { useInventariadoresRoster } from "@/hooks/useInventariadoresRoster";
+import type { OptionsSection } from "@/components/control-panel/UserOptionsPanel";
 
 function PanelModuleLoader() {
   return (
@@ -108,32 +110,24 @@ const InventoryLeaderboardModule = dynamic(
     ),
   { loading: () => <PanelModuleLoader /> },
 );
-const InventoryControlModule = dynamic(
-  () =>
-    import("@/components/control-panel/InventoryControlModule").then(
-      (m) => m.InventoryControlModule,
-    ),
-  { loading: () => <PanelModuleLoader /> },
-);
-const ControlCargaModule = dynamic(
-  () =>
-    import("@/components/control-carga/ControlCargaModule").then(
-      (m) => m.ControlCargaModule,
-    ),
-  { loading: () => <PanelModuleLoader /> },
-);
-const TerraExtractCasesModule = dynamic(
-  () =>
-    import("@/components/control-panel/TerraExtractCasesModule").then(
-      (m) => m.TerraExtractCasesModule,
-    ),
-  { loading: () => <PanelModuleLoader /> },
-);
-
 /** Vistas retiradas: un enlace viejo abre el panel principal. */
 function withoutRemovedViews(view: string): string {
-  if (view === "photo-record" || view === "photo-reports") return "dashboard";
+  if (
+    view === "photo-record" ||
+    view === "photo-reports" ||
+    view === "control-carga"
+  ) {
+    return "dashboard";
+  }
+  if (view === "terra-cases" || view === "inventory-control") return "options";
   return view;
+}
+
+function optionsSectionFromView(view: string): OptionsSection | null {
+  if (view === "terra-cases") return "terra";
+  if (view === "inventory-control") return "inventory";
+  if (view === "options") return "personal";
+  return null;
 }
 
 /** Vistas donde la tabla debe usar toda la altura del main (scroll solo dentro del módulo). */
@@ -144,8 +138,7 @@ const FULL_HEIGHT_INVENTORY_VIEWS = new Set([
   "receptionist",
   "truck-direction",
   "reports",
-  "terra-cases",
-  "control-carga",
+  "options",
 ]);
 
 export default function PanelPage() {
@@ -177,6 +170,7 @@ function PanelPageInner() {
   );
   const [loading, setLoading] = useState(true);
   const [currentView, setCurrentView] = useState("dashboard");
+  const [optionsSection, setOptionsSection] = useState<OptionsSection>("personal");
   const { tasks, setTasks, reloadTasks, tasksLoading } = useSupabaseTasks({
     enabled: !!userEmail,
     userKey: userEmail,
@@ -200,6 +194,7 @@ function PanelPageInner() {
     useState(false);
   /** URL pública guardada en `perfiles.avatar_url` (Supabase). */
   const [profileAvatarUrl, setProfileAvatarUrl] = useState<string | null>(null);
+  useInventariadoresRoster();
 
   useEffect(() => {
     const checkSession = async () => {
@@ -307,6 +302,8 @@ function PanelPageInner() {
         userRole === "inventariador"
           ? INVENTARIADOR_DEFAULT_VIEW
           : preferences.startView;
+      const section = optionsSectionFromView(preferred);
+      if (section) setOptionsSection(section);
       setCurrentView(clampViewForRole(userRole, withoutRemovedViews(preferred)));
     }
   }, [preferences.startView, loading, userRole]);
@@ -315,6 +312,8 @@ function PanelPageInner() {
     if (loading) return;
     const view = searchParams.get("view");
     if (view) {
+      const section = optionsSectionFromView(view);
+      if (section) setOptionsSection(section);
       setCurrentView(clampViewForRole(userRole, withoutRemovedViews(view)));
     }
   }, [loading, searchParams, userRole]);
@@ -703,6 +702,8 @@ function PanelPageInner() {
 
   const setCurrentViewGuarded = useCallback(
     (view: string) => {
+      const section = optionsSectionFromView(view);
+      if (section) setOptionsSection(section);
       setCurrentView(clampViewForRole(userRole, withoutRemovedViews(view)));
     },
     [userRole],
@@ -800,33 +801,17 @@ function PanelPageInner() {
 
         {visibleView === "truck-direction" && <TruckDirectionModule />}
 
-        {visibleView === "control-carga" && (
-          <ControlCargaModule
-            userRole={userRole}
-            userDisplayName={userDisplayName}
-          />
-        )}
-
         {visibleView === "reference-catalog" && <ReferenceCatalogModule />}
 
         {visibleView === "reports" && (
           <CompletedReportsModule tasks={tasks} onDeleteTask={handleDeleteTask} />
         )}
 
-        {visibleView === "terra-cases" && <TerraExtractCasesModule />}
-
         {visibleView === "inventory-leaderboard" && (
           <InventoryLeaderboardModule
             tasks={tasks}
             userDisplayName={userDisplayName}
             userEmail={userEmail}
-          />
-        )}
-
-        {visibleView === "inventory-control" && (
-          <InventoryControlModule
-            tasks={tasks}
-            onUpdateTask={handleUpdateTask}
           />
         )}
 
@@ -838,6 +823,11 @@ function PanelPageInner() {
             preferences={preferences}
             onChangePreferences={setPreferences}
             onServerAvatarChange={setProfileAvatarUrl}
+            userRole={userRole}
+            tasks={tasks}
+            onUpdateTask={handleUpdateTask}
+            section={optionsSection}
+            onSectionChange={setOptionsSection}
           />
         )}
       </div>

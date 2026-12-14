@@ -1,9 +1,43 @@
 "use client";
 
 import React, { useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { Clock3, Loader2, Moon, Sun, Upload, UserRound, X } from "lucide-react";
 import type { UserPreferences } from "@/lib/userPreferences";
 import { removeUserAvatar, uploadUserAvatar } from "@/lib/profileAvatar";
+import type { Task } from "@/lib/types/task";
+import type { AppRole } from "@/lib/userRole";
+
+export type OptionsSection = "personal" | "terra" | "inventory";
+
+const TerraExtractCasesModule = dynamic(
+  () =>
+    import("@/components/control-panel/TerraExtractCasesModule").then(
+      (m) => m.TerraExtractCasesModule,
+    ),
+  {
+    loading: () => <SectionLoader label="Cargando casos Terra…" />,
+  },
+);
+
+const InventoryControlModule = dynamic(
+  () =>
+    import("@/components/control-panel/InventoryControlModule").then(
+      (m) => m.InventoryControlModule,
+    ),
+  {
+    loading: () => <SectionLoader label="Cargando control de inventarios…" />,
+  },
+);
+
+function SectionLoader({ label }: { label: string }) {
+  return (
+    <div className="flex h-full min-h-[12rem] items-center justify-center gap-2 p-8 text-sm font-semibold text-slate-500 dark:text-slate-400">
+      <Loader2 className="h-4 w-4 animate-spin" />
+      {label}
+    </div>
+  );
+}
 
 type UserOptionsPanelProps = {
   userId: string | null;
@@ -15,6 +49,11 @@ type UserOptionsPanelProps = {
   onChangePreferences: (next: UserPreferences) => void;
   /** Tras subir/quitar foto en Supabase, actualiza la URL en el panel padre. */
   onServerAvatarChange: (url: string | null) => void;
+  userRole?: AppRole;
+  tasks: Task[];
+  onUpdateTask: (task: Task) => void | Promise<void>;
+  section: OptionsSection;
+  onSectionChange: (section: OptionsSection) => void;
 };
 
 function themeOptionClass(active: boolean) {
@@ -30,6 +69,11 @@ export function UserOptionsPanel({
   preferences,
   onChangePreferences,
   onServerAvatarChange,
+  userRole = "admin",
+  tasks,
+  onUpdateTask,
+  section,
+  onSectionChange,
 }: UserOptionsPanelProps) {
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -81,9 +125,65 @@ export function UserOptionsPanel({
     (preferences.avatarDataUrl && preferences.avatarDataUrl.trim()) ||
     null;
   const canRemove = Boolean(showAvatar?.trim());
+  const isAdmin = userRole === "admin";
+  const activeSection: OptionsSection =
+    !isAdmin || section === "personal" ? "personal" : section;
+  const tabs: { id: OptionsSection; label: string }[] = [
+    { id: "personal", label: "Personalización" },
+    ...(isAdmin
+      ? [
+          { id: "terra" as const, label: "Casos Terra" },
+          { id: "inventory" as const, label: "Control de inventarios" },
+        ]
+      : []),
+  ];
 
   return (
-    <div className="animate-fade mx-auto w-full max-w-4xl space-y-5 pb-10 md:space-y-6">
+    <div className="flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden">
+      <div className="shrink-0 border-b border-slate-200 bg-white px-4 py-4 dark:border-slate-700 dark:bg-slate-900 sm:px-6">
+        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
+          Opciones de usuario
+        </p>
+        {tabs.length > 1 && (
+        <div className="mt-3 flex flex-wrap gap-2" role="tablist" aria-label="Secciones de opciones">
+          {tabs.map((tab) => {
+            const active = activeSection === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => onSectionChange(tab.id)}
+                className={`rounded-full px-3.5 py-1.5 text-[10px] font-black uppercase tracking-widest transition ${
+                  active
+                    ? "bg-[#16263F] text-white shadow-sm dark:bg-slate-100 dark:text-slate-900"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+        )}
+      </div>
+
+      {activeSection === "terra" ? (
+        <div className="min-h-0 flex-1 overflow-hidden">
+          <TerraExtractCasesModule embedded />
+        </div>
+      ) : activeSection === "inventory" ? (
+        <div className="min-h-0 flex-1 overflow-hidden">
+          <InventoryControlModule
+            embedded
+            tasks={tasks}
+            onUpdateTask={onUpdateTask}
+          />
+        </div>
+      ) : (
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="animate-fade mx-auto w-full max-w-4xl space-y-5 px-4 py-5 pb-10 md:space-y-6 md:px-6">
       <div className="panel-card rounded-[2rem] p-6 shadow-sm md:p-8">
         <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
           Opciones de usuario
@@ -276,6 +376,9 @@ export function UserOptionsPanel({
           </div>
         </div>
       </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

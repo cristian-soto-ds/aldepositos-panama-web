@@ -16,7 +16,7 @@ const REALTIME_CHANNEL_ID = "inventory-control-live";
 const POLL_MS = 8_000;
 
 export type InventoryControlSettings = {
-  /** Ids del roster (`jahir`, `claudio`, `raul`) habilitados para teclear L/A/H. */
+  /** Ids del roster habilitados para teclear L/A/H (seed o id de perfil). */
   keyboardOperatorIds: string[];
   updatedAt: string;
 };
@@ -44,17 +44,18 @@ function isInventoryControlSettings(value: unknown): value is InventoryControlSe
   );
 }
 
-function sanitizeSettings(raw: unknown): InventoryControlSettings {
-  if (!isInventoryControlSettings(raw)) return defaultInventoryControlSettings();
-  const ids = [
+function sanitizeOperatorIds(ids: string[]): string[] {
+  return [
     ...new Set(
-      raw.keyboardOperatorIds
-        .map((id) => String(id ?? "").trim())
-        .filter((id) => Boolean(getInventariadorById(id))),
+      ids.map((id) => String(id ?? "").trim()).filter((id) => id.length > 0),
     ),
   ];
+}
+
+function sanitizeSettings(raw: unknown): InventoryControlSettings {
+  if (!isInventoryControlSettings(raw)) return defaultInventoryControlSettings();
   return {
-    keyboardOperatorIds: ids,
+    keyboardOperatorIds: sanitizeOperatorIds(raw.keyboardOperatorIds),
     updatedAt: raw.updatedAt || new Date().toISOString(),
   };
 }
@@ -127,11 +128,7 @@ export async function saveInventoryControlSettings(
   state: InventoryControlSettings,
 ): Promise<InventoryControlSaveResult> {
   const next: InventoryControlSettings = {
-    keyboardOperatorIds: [
-      ...new Set(
-        state.keyboardOperatorIds.filter((id) => Boolean(getInventariadorById(id))),
-      ),
-    ],
+    keyboardOperatorIds: sanitizeOperatorIds(state.keyboardOperatorIds),
     updatedAt: new Date().toISOString(),
   };
   writeLocal(next);

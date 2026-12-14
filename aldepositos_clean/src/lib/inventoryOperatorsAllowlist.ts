@@ -119,15 +119,18 @@ function matchCorrectorEntry(
   return matchEntryInList(INVENTORY_CORRECTORS, email, displayName);
 }
 
-/** Solo Jahir / Claudio / Raul — atribución, badges «En curso» y ranking. */
+/**
+ * Inventariadores del roster (Jahir / Claudio / Raul y los de Supabase con rol
+ * inventariador). Atribución, badges «En curso» y ranking.
+ */
 export function isAllowedInventoryOperator(
   email?: string | null,
   displayName?: string | null,
 ): boolean {
-  return matchOperatorEntry(
-    String(email ?? "").trim() || undefined,
-    String(displayName ?? "").trim() || undefined,
-  ) != null;
+  const mail = String(email ?? "").trim() || undefined;
+  const name = String(displayName ?? "").trim() || undefined;
+  if (matchOperatorEntry(mail, name) != null) return true;
+  return resolveInventariadorId(name, mail) != null;
 }
 
 /** Cristian (u otros correctores): editan sin ser responsables. */
@@ -172,8 +175,11 @@ function toResolved(
   at?: string,
 ): ResolvedInventoryOperator {
   const entry = matchOperatorEntry(email, displayName);
+  const rosterId = resolveInventariadorId(displayName, email);
+  const fromRoster = rosterId ? getInventariadorById(rosterId)?.name : undefined;
   const canonical =
     entry?.displayNames[0] ??
+    fromRoster ??
     (String(displayName ?? "").trim() || email);
   return {
     email: email.toLowerCase(),

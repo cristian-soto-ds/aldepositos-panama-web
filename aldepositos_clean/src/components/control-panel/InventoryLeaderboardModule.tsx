@@ -27,6 +27,7 @@ import {
 } from "@/lib/inventoryLeaderboard";
 import { avatarInitialsFromName } from "@/lib/viewerIdentity";
 import { supabase } from "@/lib/supabase";
+import { useInventariadoresRoster } from "@/hooks/useInventariadoresRoster";
 
 type InventoryLeaderboardModuleProps = {
   tasks: Task[];
@@ -561,15 +562,16 @@ export function InventoryLeaderboardModule({
   const [currentTime, setCurrentTime] = useState("");
   const [currentDate, setCurrentDate] = useState("");
   const [avatarsById, setAvatarsById] = useState<Record<string, string>>({});
+  const inventariadores = useInventariadoresRoster();
 
   const currentUserId = useMemo(
     () => isCurrentUserInventariador(userDisplayName, userEmail),
-    [userDisplayName, userEmail],
+    [userDisplayName, userEmail, inventariadores],
   );
 
   const result = useMemo(
     () => computeInventoryLeaderboard(tasks, period),
-    [tasks, period],
+    [tasks, period, inventariadores],
   );
 
   const maxInventarios = Math.max(1, ...result.stats.map((s) => s.inventarios));

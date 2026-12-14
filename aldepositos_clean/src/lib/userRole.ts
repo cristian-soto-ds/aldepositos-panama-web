@@ -9,7 +9,6 @@ export type AppRole = "admin" | "inventariador";
 export const INVENTARIADOR_VIEWS = [
   "quick-entry",
   "inventory-leaderboard",
-  "control-carga",
   "options",
 ] as const;
 

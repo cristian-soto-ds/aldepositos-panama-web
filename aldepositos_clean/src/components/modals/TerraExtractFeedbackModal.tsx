@@ -86,7 +86,7 @@ export function TerraExtractFeedbackModal({
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
           <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
             Adjuntá el documento (o documentos) y describí con detalle qué no
-            extrajo bien. Quedará en <strong>Casos Terra</strong> para revisar
+            extrajo bien. Quedará en <strong>Opciones de usuario → Casos Terra</strong> para revisar
             y corregir con calma.
           </p>
 

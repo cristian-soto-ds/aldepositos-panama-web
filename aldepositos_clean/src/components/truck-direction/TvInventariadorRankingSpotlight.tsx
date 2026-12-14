@@ -9,6 +9,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Trophy } from "lucide-react";
 import { fetchTasks } from "@/lib/supabase";
+import { refreshInventariadoresFromSupabase } from "@/lib/inventariadoresRosterSync";
 import {
   computeInventoryLeaderboard,
   type InventariadorStats,
@@ -111,6 +112,7 @@ export function TvInventariadorRankingSpotlight({
 
   const refresh = useCallback(async (): Promise<InventariadorStats[]> => {
     try {
+      await refreshInventariadoresFromSupabase();
       const tasks = await fetchTasks({ includeMeasureData: false });
       const result = computeInventoryLeaderboard(tasks, "day");
       const top = result.stats.slice(0, 3);

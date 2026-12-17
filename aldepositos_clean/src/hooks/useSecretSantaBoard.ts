@@ -1,40 +1,56 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { subscribeReceptionLive } from "@/lib/receptionLogistics/receptionLiveSync";
 import {
-  fetchSecretSantaBoard,
-  toggleSecretSantaBoard,
-} from "@/lib/receptionLogistics/secretSantaRepository";
+  fetchRampOccupancy,
+  subscribeRampOccupancy,
+} from "@/lib/receptionLogistics/rampOccupancyRepository";
+import { toggleSecretSantaBoard } from "@/lib/receptionLogistics/secretSantaRepository";
 import {
   emptySecretSantaBoard,
+  isSecretSantaBoardState,
   secretSantaIsActive,
   type SecretSantaBoardState,
 } from "@/lib/receptionLogistics/secretSanta";
+import type { RampOccupancyState } from "@/lib/receptionLogistics/rampOccupancy";
 
-const POLL_MS = 5_000;
+const RELOAD_DEBOUNCE_MS = 900;
+
+function boardFromRamp(state: RampOccupancyState | null | undefined): SecretSantaBoardState {
+  const board = state?.secretSanta;
+  return board && isSecretSantaBoardState(board) ? board : emptySecretSantaBoard();
+}
 
 export function useSecretSantaBoard(enabled = true) {
   const [board, setBoard] = useState<SecretSantaBoardState | null>(null);
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  const reloadBusyRef = useRef(false);
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(id);
   }, []);
 
+  const applyRamp = useCallback((state: RampOccupancyState | null | undefined) => {
+    const next = boardFromRamp(state);
+    setBoard((prev) =>
+      JSON.stringify(prev) === JSON.stringify(next) ? prev : next,
+    );
+  }, []);
+
   const reload = useCallback(async () => {
-    if (!enabled) return;
+    if (!enabled || reloadBusyRef.current) return;
+    reloadBusyRef.current = true;
     try {
-      const next = await fetchSecretSantaBoard();
-      setBoard((prev) =>
-        JSON.stringify(prev) === JSON.stringify(next) ? prev : next,
-      );
+      applyRamp(await fetchRampOccupancy());
     } catch (e) {
       console.error(e);
+    } finally {
+      reloadBusyRef.current = false;
     }
-  }, [enabled]);
+  }, [applyRamp, enabled]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -43,19 +59,27 @@ export function useSecretSantaBoard(enabled = true) {
 
   useEffect(() => {
     if (!enabled) return;
-    const unsub = subscribeReceptionLive((change) => {
-      if (change.kind !== "secret-santa") return;
-      setBoard(change.board);
+
+    const unsubLive = subscribeReceptionLive((change) => {
+      if (change.kind === "ramp") applyRamp(change.occupancy);
     });
-    const poll = window.setInterval(() => {
-      if (document.visibilityState !== "visible") return;
-      void reload();
-    }, POLL_MS);
-    return () => {
-      unsub();
-      window.clearInterval(poll);
+
+    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+    const scheduleReload = () => {
+      if (debounceTimer != null) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        debounceTimer = null;
+        void reload();
+      }, RELOAD_DEBOUNCE_MS);
     };
-  }, [enabled, reload]);
+
+    const unsubscribe = subscribeRampOccupancy(scheduleReload);
+    return () => {
+      if (debounceTimer != null) clearTimeout(debounceTimer);
+      unsubLive();
+      unsubscribe();
+    };
+  }, [applyRamp, enabled, reload]);
 
   const active = secretSantaIsActive(board, now);
   const remainingMs =

@@ -1,5 +1,6 @@
 import type { ReceptionStatusId } from "@/lib/receptionLogistics/config";
 import { RECEPTION_STATUS } from "@/lib/receptionLogistics/config";
+import type { SecretSantaBoardState } from "@/lib/receptionLogistics/secretSanta";
 
 /** Rampas que pueden marcarse ocupadas por retiro de mercancía. */
 export type RampOccupancyRampId = typeof RECEPTION_STATUS.RAMPA_1 | typeof RECEPTION_STATUS.RAMPA_2;
@@ -21,6 +22,11 @@ export type RampOccupancyState = {
   RAMPA_1: RampOccupancyEntry;
   RAMPA_2: RampOccupancyEntry;
   updatedAt: string;
+  /**
+   * Cartel de amigo secreto. Viaja en el mismo registro que las rampas
+   * para que la TV y el resto de usuarios lo reciban igual.
+   */
+  secretSanta?: SecretSantaBoardState | null;
 };
 
 export const RAMP_OCCUPANCY_STORAGE_KEY = "aldepositos-ramp-occupancy-v1";

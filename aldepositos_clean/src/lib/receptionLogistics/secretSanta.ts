@@ -1,18 +1,18 @@
 /**
  * Lista de deseos del amigo secreto (cartel de recepción).
  * Origen: «Amigo Secreto - Listado completo.html».
- * La pantalla de camiones lo muestra un ciclo completo (dos páginas).
+ * La pantalla de camiones lo muestra en páginas de 9, con letra grande.
  */
 
 export const SECRET_SANTA_META_ID = "meta-secret-santa";
 
 export const SECRET_SANTA_STORAGE_KEY = "aldepositos-secret-santa-v1";
 
-/** Cada página del cartel, igual que el HTML original. */
+/** Cada página del cartel se queda el tiempo suficiente para leerla de lejos. */
 export const SECRET_SANTA_PAGE_MS = 45_000;
 
-/** Tiempo total en la TV: página 1 + página 2. */
-export const SECRET_SANTA_SHOW_MS = SECRET_SANTA_PAGE_MS * 2;
+/** Personas por página. Menos tarjetas = letras más grandes en la TV. */
+export const SECRET_SANTA_PAGE_SIZE = 9;
 
 export const SECRET_SANTA_COPY = {
   buttonTitle: "Amigo secreto",
@@ -68,13 +68,17 @@ export const SECRET_SANTA_PEOPLE: SecretSantaPerson[] = [
   { name: "Yuriel Rios", wish: "Perfume de Paris Hilton o ropa.", likes: "OKS", shoes: "39", sweater: "XL", pants: "No" },
 ];
 
-const PAGE_ONE_COUNT = 15;
+/** Tiempo total en la TV: una vuelta completa, página por página. */
+export const SECRET_SANTA_SHOW_MS =
+  SECRET_SANTA_PAGE_MS *
+  Math.ceil(SECRET_SANTA_PEOPLE.length / SECRET_SANTA_PAGE_SIZE);
 
-export function secretSantaPages(): [SecretSantaPerson[], SecretSantaPerson[]] {
-  return [
-    SECRET_SANTA_PEOPLE.slice(0, PAGE_ONE_COUNT),
-    SECRET_SANTA_PEOPLE.slice(PAGE_ONE_COUNT),
-  ];
+export function secretSantaPages(): SecretSantaPerson[][] {
+  const pages: SecretSantaPerson[][] = [];
+  for (let i = 0; i < SECRET_SANTA_PEOPLE.length; i += SECRET_SANTA_PAGE_SIZE) {
+    pages.push(SECRET_SANTA_PEOPLE.slice(i, i + SECRET_SANTA_PAGE_SIZE));
+  }
+  return pages;
 }
 
 export function emptySecretSantaBoard(): SecretSantaBoardState {
@@ -115,14 +119,15 @@ export function secretSantaIsActive(
 export function secretSantaPageIndex(
   state: SecretSantaBoardState,
   now = Date.now(),
-): 0 | 1 {
+): number {
+  const pages = Math.max(1, secretSantaPages().length);
   const started = Date.parse(state.startedAt ?? "");
   if (!Number.isFinite(started)) return 0;
   const elapsed = Math.max(0, now - started);
-  return (Math.floor(elapsed / SECRET_SANTA_PAGE_MS) % 2) as 0 | 1;
+  return Math.floor(elapsed / SECRET_SANTA_PAGE_MS) % pages;
 }
 
 export function formatSecretSantaSize(value: string): string {
-  if (value === "No" || value === "—" || value === "Ropa no") return "—";
+  if (value === "Ropa no") return "No";
   return value;
 }

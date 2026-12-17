@@ -17,27 +17,27 @@ const PAGES = secretSantaPages();
 
 const BAUBLES = [
   {
-    left: "0.2rem",
-    size: "4.6rem",
-    string: "1.35rem",
+    left: "0.15rem",
+    size: "2.15rem",
+    string: "0.35rem",
     duration: "4.6s",
     delay: "0s",
     fill: "radial-gradient(circle at 32% 28%, #ffd0d4 0%, #e24b58 38%, #8d1c2c 78%)",
     cap: "#f0d48a",
   },
   {
-    left: "5.1rem",
-    size: "3.15rem",
-    string: "0.55rem",
+    left: "2.7rem",
+    size: "1.55rem",
+    string: "0.15rem",
     duration: "5.6s",
     delay: "-2.4s",
     fill: "radial-gradient(circle at 32% 28%, #fff6d4 0%, #e7c56a 40%, #9a6d22 78%)",
     cap: "#fff1c2",
   },
   {
-    left: "8.6rem",
-    size: "2.35rem",
-    string: "2.15rem",
+    left: "4.7rem",
+    size: "1.2rem",
+    string: "0.7rem",
     duration: "4.1s",
     delay: "-1.2s",
     fill: "radial-gradient(circle at 32% 28%, #e7f6d8 0%, #3f9a68 42%, #17483e 80%)",
@@ -83,26 +83,29 @@ function Bauble({
 
 function PersonCard({ person }: { person: SecretSantaPerson }) {
   const sizes = [
-    ["Zapatos", person.shoes],
+    ["Zapato", person.shoes],
     ["Suéter", person.sweater],
     ["Pantalón", person.pants],
   ] as const;
 
   return (
-    <article className="flex h-full min-h-0 min-w-0 flex-col justify-center overflow-hidden rounded-xl bg-[#fffdf7] px-2.5 py-1.5 text-[#173a32] shadow-md shadow-black/20">
-      <h2 className="shrink-0 font-serif text-[0.95rem] font-bold leading-tight text-[#832c3b] xl:text-lg">
+    <article className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl bg-[#fffdf7] px-[1.4vh] py-[1.1vh] text-[#142824] shadow-md shadow-black/20">
+      <h2 className="shrink-0 truncate text-[clamp(1.35rem,3.15vh,2.65rem)] font-black leading-none tracking-tight text-[#7a1f30]">
         {person.name}
       </h2>
-      <p className="mt-0.5 line-clamp-2 shrink-0 text-[0.68rem] font-medium leading-snug text-[#2c403b] xl:text-xs">
+      <p className="mt-[0.6vh] line-clamp-3 min-h-0 flex-1 text-[clamp(1rem,2.15vh,1.7rem)] font-semibold leading-snug text-[#1a2e2a]">
         {person.wish}
       </p>
-      <dl className="mt-1 grid shrink-0 grid-cols-3 gap-1">
+      <dl className="mt-[0.7vh] grid shrink-0 grid-cols-3 gap-[0.6vh]">
         {sizes.map(([label, value]) => (
-          <div key={label} className="min-w-0 rounded-md bg-[#e9eee4] px-1 py-0.5 text-center">
-            <dt className="text-[0.62rem] font-semibold leading-none text-[#5c6b64]">
+          <div
+            key={label}
+            className="min-w-0 rounded-xl bg-[#e7eee6] px-[0.6vh] py-[0.7vh] text-center"
+          >
+            <dt className="text-[clamp(0.78rem,1.45vh,1.15rem)] font-bold uppercase leading-none tracking-wide text-[#3e564e]">
               {label}
             </dt>
-            <dd className="truncate text-[0.78rem] font-black tabular-nums leading-tight text-[#17483e] xl:text-sm">
+            <dd className="mt-[0.35vh] text-[clamp(1.25rem,2.9vh,2.35rem)] font-black leading-none text-[#0f332c]">
               {formatSecretSantaSize(value)}
             </dd>
           </div>
@@ -150,7 +153,7 @@ export function SecretSantaTvBoard({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[2000] flex flex-col overflow-hidden px-4 py-3 text-[#fff8e9] md:px-6 md:py-4"
+      className="fixed inset-0 z-[2000] flex flex-col overflow-hidden px-[1.6vh] py-[1.2vh] text-[#fff8e9]"
       style={{
         background:
           "radial-gradient(ellipse at 47% 18%, #1e5345, transparent 58%), linear-gradient(117deg, #092c27, #113d34 48%, #062a26)",
@@ -174,40 +177,27 @@ export function SecretSantaTvBoard({
         ))}
       </div>
 
-      <header className="relative z-[1] flex min-h-[7.6rem] shrink-0 items-end justify-between gap-4 pb-1">
+      <header className="relative z-[1] flex h-[clamp(2.4rem,6.2vh,4.4rem)] shrink-0 items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[0.7rem] font-bold uppercase tracking-[0.28em] text-[#ffda9c] md:text-xs">
+          <p className="text-[clamp(0.7rem,1.35vh,1rem)] font-bold uppercase tracking-[0.22em] text-[#ffda9c]">
             {SECRET_SANTA_COPY.overline}
           </p>
-          <h1 className="font-serif text-4xl leading-none tracking-tight text-[#fff8e9] drop-shadow-[0_6px_16px_rgba(4,30,26,0.45)] md:text-5xl xl:text-6xl">
+          <h1 className="truncate text-[clamp(1.45rem,3.4vh,2.6rem)] font-black leading-none tracking-tight text-[#fff8e9]">
             {SECRET_SANTA_COPY.title}{" "}
-            <em className="font-normal text-[#f5cf90]">{SECRET_SANTA_COPY.titleEm}</em>
+            <span className="font-black text-[#f5cf90]">{SECRET_SANTA_COPY.titleEm}</span>
           </h1>
         </div>
-        <div className="pointer-events-none absolute left-1/2 top-0 hidden h-[7.2rem] w-[12rem] -translate-x-1/2 sm:block" aria-hidden>
+        <div className="pointer-events-none relative hidden h-full w-[6.4rem] shrink-0 overflow-hidden sm:block" aria-hidden>
           {BAUBLES.map((bauble) => (
             <Bauble key={bauble.left} {...bauble} />
           ))}
-          <i
-            className="absolute left-[-0.4rem] top-[2.2rem] block h-3 w-2.5 bg-[#e5c68c] [clip-path:polygon(50%_0,62%_38%,100%_50%,62%_62%,50%_100%,38%_62%,0_50%,38%_38%)]"
-            style={{ animation: "santa-glow 3.2s ease-in-out infinite alternate" }}
-          />
-          <i
-            className="absolute right-[0.2rem] top-[4.6rem] block h-2 w-1.5 bg-[#f3ddb0] [clip-path:polygon(50%_0,62%_38%,100%_50%,62%_62%,50%_100%,38%_62%,0_50%,38%_38%)]"
-            style={{ animation: "santa-glow 3.2s ease-in-out -1.6s infinite alternate" }}
-          />
         </div>
-        <p className="shrink-0 text-sm font-bold text-[#ffda98] md:text-base">
-          {page + 1} de 2
+        <p className="shrink-0 text-[clamp(1rem,2.2vh,1.6rem)] font-black text-[#ffda98]">
+          {page + 1} de {PAGES.length}
         </p>
       </header>
 
-      <div
-        className="relative z-[1] mt-3 grid min-h-0 flex-1 grid-cols-3 gap-2 overflow-hidden"
-        style={{
-          gridTemplateRows: `repeat(${Math.ceil(people.length / 3)}, minmax(0, 1fr))`,
-        }}
-      >
+      <div className="relative z-[1] mt-[1vh] grid min-h-0 flex-1 grid-cols-3 grid-rows-3 gap-[1vh] overflow-hidden">
         {people.map((person) => (
           <PersonCard key={person.name} person={person} />
         ))}

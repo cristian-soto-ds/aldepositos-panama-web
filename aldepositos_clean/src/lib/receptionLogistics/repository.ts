@@ -20,6 +20,7 @@ import {
   receptionTruckIdForCollectionOrder,
 } from "@/lib/receptionLogistics/syncCollectionOrderReception";
 import { RAMP_OCCUPANCY_META_ID } from "@/lib/receptionLogistics/rampOccupancy";
+import { SECRET_SANTA_META_ID } from "@/lib/receptionLogistics/secretSanta";
 import {
   fetchCollectionOrdersByReceptionGroupId,
   fetchCollectionOrdersForReception,
@@ -144,7 +145,7 @@ async function fetchReceptionTrucksRaw(): Promise<ReceptionTruck[]> {
   }[];
   const nowMs = Date.now();
   return rows
-    .filter((r) => r.id !== RAMP_OCCUPANCY_META_ID)
+    .filter((r) => r.id !== RAMP_OCCUPANCY_META_ID && r.id !== SECRET_SANTA_META_ID)
     .map((r) => r.payload)
     .filter(isTruck)
     .filter((t) => keepReceptionTruckForBoard(t, nowMs));

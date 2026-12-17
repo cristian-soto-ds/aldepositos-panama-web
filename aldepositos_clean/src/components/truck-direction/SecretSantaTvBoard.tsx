@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   formatSecretSantaSize,
   SECRET_SANTA_COPY,
@@ -117,13 +118,28 @@ export function SecretSantaTvBoard({
   board: SecretSantaBoardState | null;
 }) {
   const [now, setNow] = useState(() => Date.now());
+  const [host, setHost] = useState<Element | null>(null);
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 250);
     return () => window.clearInterval(id);
   }, []);
 
-  if (!board || !secretSantaIsActive(board, now)) return null;
+  useEffect(() => {
+    const syncHost = () => {
+      const fullscreen = document.fullscreenElement;
+      setHost(
+        !fullscreen || fullscreen === document.documentElement
+          ? document.body
+          : fullscreen,
+      );
+    };
+    syncHost();
+    document.addEventListener("fullscreenchange", syncHost);
+    return () => document.removeEventListener("fullscreenchange", syncHost);
+  }, []);
+
+  if (!board || !secretSantaIsActive(board, now) || !host) return null;
 
   const page = secretSantaPageIndex(board, now);
   const people = PAGES[page];
@@ -132,9 +148,9 @@ export function SecretSantaTvBoard({
     ? Math.min(1, Math.max(0, (now - started) / SECRET_SANTA_SHOW_MS))
     : 0;
 
-  return (
+  return createPortal(
     <div
-      className="absolute inset-0 z-40 flex flex-col overflow-hidden px-4 py-3 text-[#fff8e9] md:px-6 md:py-4"
+      className="fixed inset-0 z-[2000] flex flex-col overflow-hidden px-4 py-3 text-[#fff8e9] md:px-6 md:py-4"
       style={{
         background:
           "radial-gradient(ellipse at 47% 18%, #1e5345, transparent 58%), linear-gradient(117deg, #092c27, #113d34 48%, #062a26)",
@@ -217,6 +233,7 @@ export function SecretSantaTvBoard({
           to { opacity: 0.35; transform: scale(0.72); }
         }
       `}</style>
-    </div>
+    </div>,
+    host,
   );
 }

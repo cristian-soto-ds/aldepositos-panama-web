@@ -44,6 +44,7 @@ import { ReceptionKanbanCardContent } from "@/components/truck-direction/Recepti
 import type { ReceptionCardDensity } from "@/components/truck-direction/ReceptionKanbanCardContent";
 import { useRampOccupancy } from "@/hooks/useRampOccupancy";
 import { useSecretSantaBoard } from "@/hooks/useSecretSantaBoard";
+import { preferSecretSantaBoard } from "@/lib/receptionLogistics/secretSanta";
 import { SecretSantaTvBoard } from "@/components/truck-direction/SecretSantaTvBoard";
 import { RampOccupancyTvCard } from "@/components/reception/RampOccupancyControls";
 import {
@@ -100,6 +101,10 @@ export function TruckDirectionModule() {
   const { trucks, setTrucks, loading } = useReceptionQueue();
   const { occupancy: rampOccupancy } = useRampOccupancy();
   const { board: secretSantaBoard } = useSecretSantaBoard();
+  const posterBoard = preferSecretSantaBoard(
+    secretSantaBoard,
+    rampOccupancy?.secretSanta,
+  );
   const [moveBusy, setMoveBusy] = useState<string | null>(null);
   const [tvModeOpen, setTvModeOpen] = useState(false);
   const [completedFilter, setCompletedFilter] =
@@ -464,7 +469,7 @@ export function TruckDirectionModule() {
           Abrir pantalla TV
         </button>
       </p>
-      <SecretSantaTvBoard board={secretSantaBoard} />
+      {tvModeOpen ? null : <SecretSantaTvBoard board={posterBoard} />}
     </div>
     </>
   );

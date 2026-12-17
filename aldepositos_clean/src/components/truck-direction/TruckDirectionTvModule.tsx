@@ -24,6 +24,7 @@ import { ReceptionKanbanCardContent } from "@/components/truck-direction/Recepti
 import type { ReceptionCardDensity } from "@/components/truck-direction/ReceptionKanbanCardContent";
 import { useRampOccupancy } from "@/hooks/useRampOccupancy";
 import { useSecretSantaBoard } from "@/hooks/useSecretSantaBoard";
+import { preferSecretSantaBoard } from "@/lib/receptionLogistics/secretSanta";
 import { SecretSantaTvBoard } from "@/components/truck-direction/SecretSantaTvBoard";
 import { RampOccupancyTvCard } from "@/components/reception/RampOccupancyControls";
 import {
@@ -564,6 +565,10 @@ export function TruckDirectionTvModule({
   const loading = embedded ? (loadingFromParent ?? false) : internalQueue.loading;
   const { occupancy: rampOccupancy } = useRampOccupancy();
   const { board: secretSantaBoard } = useSecretSantaBoard();
+  const posterBoard = preferSecretSantaBoard(
+    secretSantaBoard,
+    rampOccupancy?.secretSanta,
+  );
   const [fullscreen, setFullscreen] = useState(false);
   const [rankingVisible, setRankingVisible] = useState(false);
 
@@ -756,7 +761,7 @@ export function TruckDirectionTvModule({
       <footer className="relative z-10 shrink-0 border-t border-slate-200 bg-white px-4 py-2 text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400 md:px-6">
         {RECEPTION_COPY.companyName} — {RECEPTION_COPY.companyTagline}
       </footer>
-      <SecretSantaTvBoard board={secretSantaBoard} />
+      <SecretSantaTvBoard board={posterBoard} />
     </div>
   );
 }

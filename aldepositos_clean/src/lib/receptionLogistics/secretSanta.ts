@@ -81,6 +81,21 @@ export function emptySecretSantaBoard(): SecretSantaBoardState {
   return { startedAt: null, until: null };
 }
 
+function secretSantaUntilMs(state: SecretSantaBoardState | null | undefined): number {
+  const until = Date.parse(state?.until ?? "");
+  return Number.isFinite(until) ? until : 0;
+}
+
+/** Si dos fuentes discrepan, se queda la que termina más tarde. */
+export function preferSecretSantaBoard(
+  a: SecretSantaBoardState | null | undefined,
+  b: SecretSantaBoardState | null | undefined,
+): SecretSantaBoardState {
+  const left = a && isSecretSantaBoardState(a) ? a : emptySecretSantaBoard();
+  const right = b && isSecretSantaBoardState(b) ? b : emptySecretSantaBoard();
+  return secretSantaUntilMs(left) >= secretSantaUntilMs(right) ? left : right;
+}
+
 export function isSecretSantaBoardState(value: unknown): value is SecretSantaBoardState {
   if (!value || typeof value !== "object") return false;
   const v = value as SecretSantaBoardState;

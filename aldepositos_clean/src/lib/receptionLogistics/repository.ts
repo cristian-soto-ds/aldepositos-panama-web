@@ -1059,7 +1059,7 @@ export function subscribeReceptionQueue(onSync: () => void): () => void {
   // reconstruye el tablero con OR atrasadas y la TV parpadea o retrocede.
   if (!receptionLiveUnsub) {
     receptionLiveUnsub = subscribeReceptionLive((change) => {
-      if (change.kind === "truck") return;
+      if (change.kind !== "ramp") return;
       notifyReceptionQueueListeners();
     });
   }

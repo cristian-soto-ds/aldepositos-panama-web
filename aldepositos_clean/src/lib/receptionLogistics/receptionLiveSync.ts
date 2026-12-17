@@ -9,6 +9,11 @@ import { RECEPTION_TABLE } from "@/lib/receptionLogistics/config";
 import { RAMP_OCCUPANCY_META_ID } from "@/lib/receptionLogistics/rampOccupancy";
 import type { ReceptionTruck } from "@/lib/receptionLogistics/types";
 import type { RampOccupancyState } from "@/lib/receptionLogistics/rampOccupancy";
+import {
+  isSecretSantaBoardState,
+  SECRET_SANTA_META_ID,
+  type SecretSantaBoardState,
+} from "@/lib/receptionLogistics/secretSanta";
 
 export const RECEPTION_LIVE_CHANNEL = "aldepositos-reception-live-v1";
 
@@ -28,9 +33,16 @@ export type ReceptionRampLiveChange = {
   at: number;
 };
 
+export type ReceptionSecretSantaLiveChange = {
+  kind: "secret-santa";
+  board: SecretSantaBoardState;
+  at: number;
+};
+
 export type ReceptionLiveChange =
   | ReceptionTruckLiveChange
-  | ReceptionRampLiveChange;
+  | ReceptionRampLiveChange
+  | ReceptionSecretSantaLiveChange;
 
 type LiveListener = (change: ReceptionLiveChange) => void;
 
@@ -98,6 +110,13 @@ export function parseReceptionPostgresChange(
     const occ = rowPayload(newRow);
     if (!isRampOccupancyState(occ)) return null;
     return { kind: "ramp", occupancy: occ, at: Date.now() };
+  }
+
+  if (id === SECRET_SANTA_META_ID) {
+    if (eventType === "DELETE") return null;
+    const board = rowPayload(newRow);
+    if (!isSecretSantaBoardState(board)) return null;
+    return { kind: "secret-santa", board, at: Date.now() };
   }
 
   if (eventType === "DELETE") {
@@ -190,6 +209,22 @@ export function publishReceptionTruckLive(
     source: "broadcast",
   };
   // Eco local inmediato (otras vistas en la misma pestaña / mismo JS).
+  emit(change);
+  void ensureChannel().then(() => {
+    void channel?.send({
+      type: "broadcast",
+      event: "reception",
+      payload: change,
+    });
+  });
+}
+
+export function publishSecretSantaLive(board: SecretSantaBoardState): void {
+  const change: ReceptionSecretSantaLiveChange = {
+    kind: "secret-santa",
+    board,
+    at: Date.now(),
+  };
   emit(change);
   void ensureChannel().then(() => {
     void channel?.send({

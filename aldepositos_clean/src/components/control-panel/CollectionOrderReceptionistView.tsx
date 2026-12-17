@@ -46,6 +46,7 @@ import { CollectionOrderListTabs } from "@/components/control-panel/CollectionOr
 import { CollectionOrderListSearch } from "@/components/control-panel/CollectionOrderListSearch";
 import { filterCollectionOrdersBySearch } from "@/lib/collectionOrderListSearch";
 import { RampOccupancyControls } from "@/components/reception/RampOccupancyControls";
+import { SecretSantaShowButton } from "@/components/reception/SecretSantaShowButton";
 import type {
   RampOccupancyRampId,
   RampOccupancyState,
@@ -88,6 +89,10 @@ type CollectionOrderReceptionistViewProps = {
   rampOccupancy?: RampOccupancyState | null;
   rampBusy?: RampOccupancyRampId | null;
   onToggleRampOccupancy?: (rampId: RampOccupancyRampId) => void;
+  secretSantaActive?: boolean;
+  secretSantaBusy?: boolean;
+  secretSantaRemainingMs?: number;
+  onToggleSecretSanta?: () => void;
   onSetReceptionStatus: (orderId: string, status: ReceptionStatusId) => void;
   onClearReceptionStatus: (orderId: string) => void;
   /** Agrupar ≥2 OR en un solo camión (En fila). */
@@ -346,6 +351,10 @@ export function CollectionOrderReceptionistView({
   rampOccupancy = null,
   rampBusy = null,
   onToggleRampOccupancy,
+  secretSantaActive = false,
+  secretSantaBusy = false,
+  secretSantaRemainingMs = 0,
+  onToggleSecretSanta,
   onSetReceptionStatus,
   onClearReceptionStatus,
   onCreateTruckGroup,
@@ -615,6 +624,15 @@ export function CollectionOrderReceptionistView({
     }
   };
 
+  const secretSantaAccessory = onToggleSecretSanta ? (
+    <SecretSantaShowButton
+      active={secretSantaActive}
+      busy={secretSantaBusy}
+      remainingMs={secretSantaRemainingMs}
+      onToggle={onToggleSecretSanta}
+    />
+  ) : null;
+
   return (
     <div className="flex h-full min-h-0 w-full max-w-5xl mx-auto flex-1 flex-col bg-gradient-to-b from-indigo-50/40 via-transparent to-transparent px-2 py-3 sm:px-3 md:px-0 md:py-6 dark:from-indigo-950/20">
       {!standalone && onBack ? (
@@ -645,6 +663,7 @@ export function CollectionOrderReceptionistView({
               busyRamp={rampBusy}
               onToggle={onToggleRampOccupancy}
               compact
+              accessory={secretSantaAccessory}
             />
           </div>
           <div className="mb-2 hidden shrink-0 sm:mb-4 sm:block">
@@ -652,9 +671,12 @@ export function CollectionOrderReceptionistView({
               occupancy={rampOccupancy}
               busyRamp={rampBusy}
               onToggle={onToggleRampOccupancy}
+              accessory={secretSantaAccessory}
             />
           </div>
         </>
+      ) : secretSantaAccessory ? (
+        <div className="mb-2 sm:mb-4">{secretSantaAccessory}</div>
       ) : null}
 
       <CollectionOrderListTabs

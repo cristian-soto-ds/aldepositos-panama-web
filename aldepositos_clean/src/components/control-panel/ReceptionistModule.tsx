@@ -26,6 +26,7 @@ import {
 } from "@/lib/receptionLogistics/syncCollectionOrderReception";
 import { CollectionOrderReceptionistView } from "@/components/control-panel/CollectionOrderReceptionistView";
 import { useRampOccupancy } from "@/hooks/useRampOccupancy";
+import { useSecretSantaBoard } from "@/hooks/useSecretSantaBoard";
 
 type ReceptionistModuleProps = {
   userEmail: string | null;
@@ -87,6 +88,12 @@ export function ReceptionistModule({ userEmail }: ReceptionistModuleProps) {
     });
   const [receptionBusyId, setReceptionBusyId] = useState<string | null>(null);
   const { occupancy: rampOccupancy, busyRamp, toggleRamp } = useRampOccupancy();
+  const {
+    active: secretSantaActive,
+    busy: secretSantaBusy,
+    remainingMs: secretSantaRemainingMs,
+    toggle: toggleSecretSanta,
+  } = useSecretSantaBoard();
 
   const mergeServerOrders = useCallback(
     (updated: CollectionOrder[]) => {
@@ -442,6 +449,10 @@ export function ReceptionistModule({ userEmail }: ReceptionistModuleProps) {
       rampOccupancy={rampOccupancy}
       rampBusy={busyRamp}
       onToggleRampOccupancy={(rampId) => void toggleRamp(rampId)}
+      secretSantaActive={secretSantaActive}
+      secretSantaBusy={secretSantaBusy}
+      secretSantaRemainingMs={secretSantaRemainingMs}
+      onToggleSecretSanta={() => void toggleSecretSanta()}
       onSetReceptionStatus={(orderId, status) =>
         void handleSetReceptionStatus(orderId, status)
       }

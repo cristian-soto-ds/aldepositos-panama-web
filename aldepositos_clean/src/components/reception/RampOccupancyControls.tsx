@@ -21,6 +21,8 @@ type RampOccupancyControlsProps = {
   busyRamp: RampOccupancyRampId | null;
   onToggle: (rampId: RampOccupancyRampId) => void;
   compact?: boolean;
+  /** Control chico al lado de las rampas (amigo secreto). */
+  accessory?: React.ReactNode;
 };
 
 function rampButtonLabel(rampId: RampOccupancyRampId): string {
@@ -147,12 +149,13 @@ export function RampOccupancyControls({
   busyRamp,
   onToggle,
   compact = false,
+  accessory = null,
 }: RampOccupancyControlsProps) {
-  if (!occupancy) return null;
+  if (!occupancy) return accessory ? <>{accessory}</> : null;
 
   if (compact) {
     return (
-      <div className="grid grid-cols-2 gap-1.5">
+      <div className="flex items-stretch gap-1.5">
         {RAMP_OCCUPANCY_RAMPS.map((rampId) => {
           const entry = occupancy[rampId];
           return (
@@ -168,6 +171,7 @@ export function RampOccupancyControls({
             />
           );
         })}
+        {accessory}
       </div>
     );
   }
@@ -196,7 +200,7 @@ export function RampOccupancyControls({
           </div>
         </div>
 
-        <div className="flex w-full gap-2 sm:w-auto sm:max-w-md">
+        <div className="flex w-full items-stretch gap-2 sm:w-auto">
           {RAMP_OCCUPANCY_RAMPS.map((rampId) => {
             const entry = occupancy[rampId];
             return (
@@ -211,6 +215,7 @@ export function RampOccupancyControls({
               />
             );
           })}
+          {accessory}
         </div>
       </div>
     </section>

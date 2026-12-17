@@ -43,6 +43,8 @@ import { TruckDirectionTvModule } from "@/components/truck-direction/TruckDirect
 import { ReceptionKanbanCardContent } from "@/components/truck-direction/ReceptionKanbanCardContent";
 import type { ReceptionCardDensity } from "@/components/truck-direction/ReceptionKanbanCardContent";
 import { useRampOccupancy } from "@/hooks/useRampOccupancy";
+import { useSecretSantaBoard } from "@/hooks/useSecretSantaBoard";
+import { SecretSantaTvBoard } from "@/components/truck-direction/SecretSantaTvBoard";
 import { RampOccupancyTvCard } from "@/components/reception/RampOccupancyControls";
 import {
   isRampOccupancyRampId,
@@ -97,6 +99,7 @@ function filterCompletedTrucks(
 export function TruckDirectionModule() {
   const { trucks, setTrucks, loading } = useReceptionQueue();
   const { occupancy: rampOccupancy } = useRampOccupancy();
+  const { board: secretSantaBoard } = useSecretSantaBoard();
   const [moveBusy, setMoveBusy] = useState<string | null>(null);
   const [tvModeOpen, setTvModeOpen] = useState(false);
   const [completedFilter, setCompletedFilter] =
@@ -234,7 +237,7 @@ export function TruckDirectionModule() {
         </div>
       ) : null}
 
-      <div className="flex h-full min-h-0 flex-col gap-4 p-3 sm:p-4 md:p-6">
+      <div className="relative flex h-full min-h-0 flex-col gap-4 p-3 sm:p-4 md:p-6">
       <header className="shrink-0">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -461,6 +464,7 @@ export function TruckDirectionModule() {
           Abrir pantalla TV
         </button>
       </p>
+      <SecretSantaTvBoard board={secretSantaBoard} />
     </div>
     </>
   );

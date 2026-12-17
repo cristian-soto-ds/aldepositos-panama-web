@@ -115,7 +115,8 @@ function withoutRemovedViews(view: string): string {
   if (
     view === "photo-record" ||
     view === "photo-reports" ||
-    view === "control-carga"
+    view === "control-carga" ||
+    view === "prueba"
   ) {
     return "dashboard";
   }
@@ -746,14 +747,6 @@ function PanelPageInner() {
             : "flex min-h-0 flex-1 flex-col w-full overflow-x-hidden overflow-y-auto"
         }
       >
-        {visibleView === "prueba" && (
-          <div className="flex min-h-[16rem] flex-1 items-center justify-center p-8">
-            <h1 className="text-4xl font-black tracking-tight text-[#16263F] dark:text-white">
-              Prueba
-            </h1>
-          </div>
-        )}
-
         {visibleView === "dashboard" && (
           <ControlPanelHome
             tasks={tasks}

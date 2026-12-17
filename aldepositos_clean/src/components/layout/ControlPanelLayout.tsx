@@ -16,7 +16,6 @@ import {
   MoreHorizontal,
   Route,
   Trophy,
-  Beaker,
   type LucideIcon,
 } from "lucide-react";
 import { BrandLogoMark } from "@/components/brand/BrandLogoMark";
@@ -151,20 +150,6 @@ export function ControlPanelLayout({
         </div>
 
         <nav className="hide-scrollbar flex-1 space-y-1.5 overflow-y-auto p-3 sm:space-y-2 sm:p-4 md:space-y-3 md:p-5 lg:p-6">
-          {can("prueba") && (
-            <NavItem
-              icon={<NavIcon Icon={Beaker} />}
-              text="Prueba"
-              active={currentView === "prueba"}
-              onClick={() => {
-                setCurrentView("prueba");
-                setSidebarOpen(false);
-              }}
-            />
-          )}
-          {can("prueba") && (showIngreso || showLogistica || showAdmin) && (
-            <div className="my-3 border-b border-white/5 md:my-4" />
-          )}
           {showIngreso && (
             <p className="mb-1 px-3 text-[8px] font-bold uppercase tracking-widest text-slate-500 sm:px-4 sm:text-[9px]">
               Ingreso de carga
